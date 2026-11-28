@@ -1,25 +1,22 @@
 // author: Danila "akshin_" Axyonov
 
-#include <linux/kernel.h>
-#include <linux/module.h>
-#include <linux/printk.h>
-#include <linux/init.h>
+#include "./include/proc.h"
 
+#include <linux/kernel.h>
+#include <linux/fs.h>
 #include <linux/proc_fs.h>
 #include <linux/uaccess.h>
 #include <linux/timekeeping.h>
 #include <linux/version.h>
-
-#define PROC_FILE_NAME      "tsulab"
-#define PROC_FILE_MODE      (umode_t)0444
-#define INIT_MESSAGE        "Welcome to the Tomsk State University\n"
-#define EXIT_MESSAGE        "Tomsk State University forever!\n"
-#define MODULE_DESCRIPTION_ "os/lab3 - a simple Linux kernel module that reports system uptime (in seconds; including suspend and hibernation time) via /proc/tsulab"
-#define MAX_MESSAGE_LENGTH  (size_t)64
+#include <linux/errno.h>
 
 typedef unsigned long long int ulli;
 
-static ssize_t procfile_read(
+#define PROC_FILE_NAME      "tsulab"
+#define PROC_FILE_MODE      (umode_t)0444
+#define MAX_MESSAGE_LENGTH  (size_t)64
+
+static ssize_t proc_file_read(
     struct file* file,
     char* __user buffer,
     size_t       buffer_length,
@@ -50,40 +47,26 @@ static ssize_t procfile_read(
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
 static const struct proc_ops proc_file_ops = {
-    .proc_read = procfile_read,
+    .proc_read = proc_file_read
 };
 #else
 static const struct file_operations proc_file_ops = {
-    .owner = THIS_MODULE,
-    .read = procfile_read,
+    .read = proc_file_read
 };
 #endif
 
 static struct proc_dir_entry* proc_file;
 
-static int __init tsulab_init(void) {
+int proc_file_create(void) {
     proc_file = proc_create(
         PROC_FILE_NAME,
         PROC_FILE_MODE,
         NULL,
         &proc_file_ops
     );
-    if (!proc_file)
-        return -ENOMEM;
-
-    pr_info(INIT_MESSAGE);
-    return 0;
+    return proc_file ? 0 : -ENOMEM;
 }
 
-static void __exit tsulab_exit(void) {
+void proc_file_remove(void) {
     proc_remove(proc_file);
-
-    pr_info("/proc/tsulab removed\n");
-    pr_info(EXIT_MESSAGE);
 }
-
-module_init(tsulab_init);
-module_exit(tsulab_exit);
-
-MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION(MODULE_DESCRIPTION_);
