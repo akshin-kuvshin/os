@@ -1,1 +1,14 @@
+.vscode/
+
 *.out
+
+*.ko
+*.o
+*.mod
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+.*.cmd
+*.o.d
+.tmp_versions/
