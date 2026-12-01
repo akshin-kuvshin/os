@@ -174,5 +174,9 @@ int proc_file_create(void) {
 }
 
 void proc_file_remove(void) {
+    if (!proc_file)
+        return;
+
     proc_remove(proc_file);
+    proc_file = NULL;
 }

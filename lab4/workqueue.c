@@ -4,6 +4,7 @@
 
 #include <linux/kernel.h>
 #include <linux/slab.h>
+#include <linux/module.h>
 #include <linux/workqueue.h>
 #include <linux/list.h>
 #include <linux/mutex.h>
@@ -63,6 +64,8 @@ static void lab_work_handler(struct work_struct* work) {
     mutex_unlock(&work_list_mutex);
 
     pr_info("[tsulab]: work %u | completed\n", job->id);
+
+    module_put(THIS_MODULE);
 }
 
 static struct workqueue_struct* workqueue;
@@ -81,6 +84,11 @@ int queue_lab_work(ui stages) {
     if (!job)
         return -ENOMEM;
 
+    if (!try_module_get(THIS_MODULE)) {
+        kfree(job);
+        return -ENODEV;
+    }
+
     INIT_WORK(&job->work, lab_work_handler);
     job->stages = stages;
     job->completed = 0;
@@ -88,11 +96,15 @@ int queue_lab_work(ui stages) {
 
     mutex_lock(&work_list_mutex);
 
-    list_add_tail(&job->list, &work_list); ++work_count;
+    list_add_tail(&job->list, &work_list);
+    ++work_count;
     job->id = next_id++;
 
     if (!queue_work(workqueue, &job->work)) {
-        list_del(&job->list); --work_count;
+        module_put(THIS_MODULE);
+
+        list_del(&job->list);
+        --work_count;
         --next_id;
 
         mutex_unlock(&work_list_mutex);
@@ -108,6 +120,10 @@ int queue_lab_work(ui stages) {
 }
 
 void workqueue_remove(void) {
+    if (!workqueue)
+        return;
+
     flush_workqueue(workqueue);
     destroy_workqueue(workqueue);
+    workqueue = NULL;
 }
