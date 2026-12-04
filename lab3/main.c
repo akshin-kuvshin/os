@@ -2,7 +2,7 @@
 
 #include <linux/module.h>
 #include <linux/init.h>
-#include <linux/proc_fs.h>
+#include <linux/printk.h>
 
 #include "./include/proc.h"
 
@@ -22,6 +22,7 @@ static int __init tsulab_init(void) {
 
 static void __exit tsulab_exit(void) {
     proc_file_remove();
+
     pr_info("/proc/tsulab removed\n");
     pr_info(EXIT_MESSAGE);
 }

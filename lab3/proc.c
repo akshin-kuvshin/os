@@ -3,6 +3,7 @@
 #include "./include/proc.h"
 
 #include <linux/kernel.h>
+#include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/proc_fs.h>
 #include <linux/uaccess.h>
@@ -17,11 +18,14 @@ typedef unsigned long long int ulli;
 #define MAX_MESSAGE_LENGTH  (size_t)64
 
 static ssize_t proc_file_read(
-    struct file* file,
+    struct file*,
     char* __user buffer,
     size_t       buffer_length,
     loff_t*      offset)
 {
+    if (!try_module_get(THIS_MODULE))
+        return -ENODEV;
+
     if (*offset < 0)
         return -EINVAL;
 
@@ -42,6 +46,9 @@ static ssize_t proc_file_read(
         return -EFAULT;
 
     *offset += bytes_to_copy;
+
+    module_put(THIS_MODULE);
+
     return bytes_to_copy;
 }
 
@@ -51,7 +58,8 @@ static const struct proc_ops proc_file_ops = {
 };
 #else
 static const struct file_operations proc_file_ops = {
-    .read = proc_file_read
+    .owner = THIS_MODULE,
+    .read  = proc_file_read
 };
 #endif
 

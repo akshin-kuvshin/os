@@ -77,10 +77,10 @@ static int proc_file_open(
 }
 
 static ssize_t proc_file_read(
-    struct file* file,
-    char* __user buffer,
-    size_t       buffer_length,
-    loff_t*      offset)
+    struct file*    file,
+    char* __user    buffer,
+    size_t          buffer_length,
+    loff_t*         offset)
 {
     struct proc_file_snapshot* snapshot = file->private_data;
     return simple_read_from_buffer(
@@ -144,20 +144,20 @@ static int proc_file_release(
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 6, 0)
 static const struct proc_ops proc_file_ops = {
-    .proc_open = proc_file_open,
-    .proc_read = proc_file_read,
-    .proc_write = proc_file_write,
+    .proc_open    = proc_file_open,
+    .proc_read    = proc_file_read,
+    .proc_write   = proc_file_write,
     .proc_release = proc_file_release,
-    .proc_lseek = default_llseek
+    .proc_lseek   = default_llseek
 };
 #else
 static const struct file_operations proc_file_ops = {
-    .owner = THIS_MODULE,
-    .open = proc_file_open,
-    .read = proc_file_read,
-    .write = proc_file_write,
+    .owner   = THIS_MODULE,
+    .open    = proc_file_open,
+    .read    = proc_file_read,
+    .write   = proc_file_write,
     .release = proc_file_release,
-    .llseek = default_llseek
+    .llseek  = default_llseek
 };
 #endif
 
