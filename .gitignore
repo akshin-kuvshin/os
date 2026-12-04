@@ -1,9 +1,9 @@
 # author: Danila "akshin_" Axyonov
 
+*.out
+
 .vscode/
 compile_commands.json
-
-*.out
 
 *.ko
 *.o
